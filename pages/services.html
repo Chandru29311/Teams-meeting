@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Features & Services</title>
+    <script>
+        // Initialize theme before render to prevent flash
+        (function() {
+            try {
+                const theme = localStorage.theme;
+                const supportDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (theme === 'dark' || (!theme && supportDarkMode)) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            } catch (e) {}
+        })();
+
+        // Suppress Tailwind CDN production warning
+        const originalWarn = console.warn;
+        console.warn = (...args) => {
+            if (args[0] && typeof args[0] === 'string' && args[0].includes('cdn.tailwindcss.com')) return;
+            originalWarn(...args);
+        };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        zinc: {
+                            850: '#1A1D23',
+                            900: '#11141B',
+                            950: '#0B0E14',
+                        },
+                        brand: {
+                            navy: '#0B0E14',
+                            indigo: '#6366F1',
+                            violet: '#8B5CF6',
+                            cyan: '#06B6D4',
+                        },
+                        accent: {
+                            blue: '#3B82F6',
+                            indigo: '#6366F1',
+                            violet: '#8B5CF6',
+                            cyan: '#06B6D4',
+                        }
+                    },
+                    animation: {
+                        'scroll-x': 'scrollX 50s linear infinite',
+                        'scroll-text': 'scrollLeft 30s linear infinite',
+                        'float-slow': 'float 8s ease-in-out infinite',
+                        'float-fast': 'float 4s ease-in-out infinite',
+                        'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'aurora': 'aurora 15s ease infinite alternate',
+                    },
+                    keyframes: {
+                        scrollX: {
+                            '0%': { transform: 'translateX(0)' },
+                            '100%': { transform: 'translateX(-50%)' },
+                        },
+                        scrollLeft: {
+                            '0%': { transform: 'translateX(0)' },
+                            '100%': { transform: 'translateX(-50%)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        },
+                        aurora: {
+                            '0%': { backgroundPosition: '0% 50%' },
+                            '50%': { backgroundPosition: '100% 50%' },
+                            '100%': { backgroundPosition: '0% 50%' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        /* Modern Typography Tracking */
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            letter-spacing: -0.03em;
+        }
+
+        /* Crisp Cinematic 3D Glowing Text */
+        .text-3d-cinematic {
+            color: #0f172a;
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .dark .text-3d-cinematic {
+            color: #ffffff;
+            text-shadow: 0 0 30px rgba(99, 102, 241, 0.4),
+                0 4px 8px rgba(0, 0, 0, 0.8);
+        }
+
+        /* Gradient text specific drop shadow fix */
+        .text-gradient-shadow {
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+        }
+
+        /* Next-Gen Glassmorphism 2.0 */
+        .elite-glass {
+            background: rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(32px) saturate(180%);
+            -webkit-backdrop-filter: blur(32px) saturate(180%);
+            border: 0.5px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+
+        .dark .elite-glass {
+            background: rgba(11, 14, 20, 0.6);
+            border: 0.5px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        /* Bento Box Cards */
+        .bento-card {
+            transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .bento-card:hover {
+            transform: translateY(-4px) scale(1.01);
+            box-shadow: 0 20px 40px -10px rgba(99, 102, 241, 0.15);
+        }
+
+        .dark .bento-card:hover {
+            box-shadow: 0 30px 60px -15px rgba(99, 102, 241, 0.25);
+            border-color: rgba(99, 102, 241, 0.4);
+        }
+
+        /* Aurora Cinematic Background */
+        .bg-aurora {
+            background: linear-gradient(-45deg, #6366f140, #8b5cf640, #06b6d440, #0b0e14);
+            background-size: 400% 400%;
+        }
+
+        /* Utility Background Mesh Optimized */
+        .bg-mesh {
+            background-image: radial-gradient(rgba(99, 102, 241, 0.12) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        /* App Mockup Perspective */
+        .perspective-wrapper {
+            perspective: 1500px;
+            transform-style: preserve-3d;
+        }
+
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Total Responsive Overhaul - Fresh Implementation */
+        @media (max-width: 1024px) {
+            .max-w-7xl { padding-left: 1.5rem !important; padding-right: 1.5rem !important; }
+            .text-8xl { font-size: 5rem !important; }
+            .text-7xl { font-size: 4.5rem !important; }
+        }
+
+        @media (max-width: 768px) {
+            /* Disable complex transforms and perspective for performance */
+            .perspective-wrapper { perspective: none !important; transform-style: flat !important; }
+            .rotate-y-\[-15deg\] { transform: none !important; }
+            
+            /* Typography Scaling */
+            .text-6xl { font-size: 2.75rem !important; line-height: 1.1 !important; }
+            .text-8xl { font-size: 3.25rem !important; line-height: 1.1 !important; }
+            .text-7xl { font-size: 3rem !important; line-height: 1.1 !important; }
+            
+            /* Section Padding */
+            .py-32 { padding-top: 4rem !important; padding-bottom: 4rem !important; }
+            
+            /* Grids and Layout */
+            .flex-col.lg\:flex-row { flex-direction: column !important; gap: 3rem !important; }
+            .lg\:w-1\/2 { width: 100% !important; }
+            .grid-cols-2, .grid-cols-3, .lg\:grid-cols-12 { grid-template-columns: 1fr !important; gap: 2rem !important; }
+            .lg\:col-span-12, .lg\:col-span-7, .lg\:col-span-5, .lg\:col-span-8 { grid-column: span 1 / span 1 !important; }
+            
+            /* Mobile Hidden */
+            .perspective-wrapper.hidden.lg\:block { display: none !important; }
+        }
+
+        @media (max-width: 480px) {
+            /* Mobile Spacing */
+            .p-10 { padding: 1.5rem !important; }
+            .gap-16 { gap: 2.5rem !important; }
+            
+            /* Headline break control */
+            h1 br { display: none !important; }
+            
+            /* Hero adjustments */
+            section.min-h-\[90vh\] { min-height: auto !important; padding-top: 6rem !important; padding-bottom: 4rem !important; }
+        }
+
+        @media (max-width: 375.2px) {
+            .text-4xl { font-size: 1.75rem !important; }
+            .text-6xl { font-size: 2.25rem !important; }
+            .text-8xl { font-size: 2.5rem !important; }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" />
+</head>
+
+<body
+    class="bg-gray-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-200 antialiased flex flex-col min-h-screen custom-scrollbar overflow-x-hidden transition-colors duration-700 selection:bg-accent-indigo selection:text-white">
+
+    <nav class="fixed w-full z-50 elite-glass border-b-0 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex-shrink-0 flex items-center">
+                    <a href="../home1.html" class="flex items-center gap-2.5 group">
+                        <img src="../assets/logo.webp" class="logo-custom-style" alt="Logo">
+                    </a>
+                </div>
+
+                <div
+                    class="hidden md:flex space-x-1 px-2 py-1 bg-zinc-200/50 dark:bg-zinc-900/50 rounded-full border border-zinc-300/50 dark:border-white/5 items-center">
+                    <div class="relative group">
+                        <button
+                            class="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold hover:bg-white dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all focus:outline-none">
+                            <span>Home</span>
+                            <svg class="w-4 h-4 text-zinc-500 transition-transform duration-300 group-hover:rotate-180"
+                                fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div
+                            class="absolute left-0 mt-3 w-72 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform origin-top scale-95 group-hover:scale-100 z-50">
+                            <div
+                                class="p-2 elite-glass rounded-[1.5rem] shadow-2xl border border-zinc-200 dark:border-white/10 flex flex-col gap-1">
+                                <a href="../home1.html"
+                                    class="flex items-start gap-3 p-3 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors group/opt">
+                                    <div
+                                        class="w-10 h-10 rounded-full bg-indigo-50 dark:bg-indigo-900/20 flex items-center justify-center text-accent-indigo shrink-0 group-hover/opt:scale-110 transition-transform">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"
+                                            viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z">
+                                            </path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <span class="block text-sm font-bold text-zinc-900 dark:text-white">Home
+                                            1</span>
+                                        <span class="block text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Standard HD
+                                            Video Conferencing</span>
+                                    </div>
+                                </a>
+                                <a href="../home2.html"
+                                    class="flex items-start gap-3 p-3 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors group/opt">
+                                    <div
+                                        class="w-10 h-10 rounded-full bg-purple-50 dark:bg-purple-900/20 flex items-center justify-center text-accent-violet shrink-0 group-hover/opt:scale-110 transition-transform">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"
+                                            viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <span class="block text-sm font-bold text-zinc-900 dark:text-white">Home
+                                            2</span>
+                                        <span class="block text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Cognitive
+                                            Workspaces & Transcripts</span>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="about.html"
+                        class="px-4 py-2 rounded-full text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all">About</a>
+                    <a href="services.html"
+                        class="px-5 py-2 rounded-full text-sm font-bold bg-white dark:bg-zinc-800 text-accent-indigo shadow-sm transition-all border border-zinc-200 dark:border-white/10">Services</a>
+                    <a href="blog.html"
+                        class="px-4 py-2 rounded-full text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all">Blog</a>
+                    <a href="contact.html"
+                        class="px-4 py-2 rounded-full text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all">Contact</a>
+                    <a href="../dashboard.html"
+                        class="px-4 py-2 rounded-full text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all">Dashboard</a>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <button id="theme-toggle-btn"
+                        class="flex items-center justify-center w-10 h-10 rounded-full bg-zinc-200/50 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 transition-all border border-zinc-300 dark:border-white/10"
+                        title="Toggle Theme">
+                        <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z">
+                            </path>
+                        </svg>
+                        <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z">
+                            </path>
+                        </svg>
+                    </button>
+                    <div class="hidden md:flex items-center space-x-3">
+                        <a href="../login.html"
+                            class="px-4 py-2 text-sm font-semibold text-zinc-600 dark:text-zinc-300 hover:text-accent-indigo transition">Sign
+                            In</a>
+                        <a href="../register.html"
+                            class="px-5 py-2.5 rounded-full text-sm font-bold text-white bg-gradient-to-r from-accent-blue via-accent-indigo to-accent-violet hover:opacity-90 transition shadow-[0_4px_14px_rgba(99,102,241,0.4)]">Create
+                            Account</a>
+                    </div>
+                    <div class="md:hidden flex items-center">
+                        <button id="mobile-menu-btn"
+                            class="text-zinc-900 dark:text-white focus:outline-none p-2 rounded-lg bg-zinc-200/50 dark:bg-zinc-800 transition">
+                            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="mobile-menu"
+            class="hidden md:hidden elite-glass absolute w-full left-0 top-20 shadow-2xl transition-all z-40">
+            <div class="px-4 pt-4 pb-8 space-y-2">
+                <p class="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-2 px-4">Home</p>
+                <a href="../home1.html"
+                    class="block px-4 py-3 rounded-xl text-base font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/5 transition">Home
+                    1 (Standard)</a>
+                <a href="../home2.html"
+                    class="block px-4 py-3 rounded-xl text-base font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/5 transition">Home
+                    2 (Advanced)</a>
+
+                <div class="border-t border-zinc-200 dark:border-white/10 mt-4 pt-4"></div>
+                <a href="about.html"
+                    class="block px-4 py-3 rounded-xl text-base font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/5 transition">About
+                    Us</a>
+                <a href="services.html"
+                    class="block px-4 py-3 rounded-xl text-base font-bold text-accent-indigo bg-indigo-50/50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-500/20">Services</a>
+                <a href="blog.html"
+                    class="block px-4 py-3 rounded-xl text-base font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/5 transition">Blog</a>
+                <a href="contact.html"
+                    class="block px-4 py-3 rounded-xl text-base font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/5 transition">Contact</a>
+                <a href="../dashboard.html"
+                    class="block px-4 py-3 rounded-xl text-base font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/5 transition">Dashboard</a>
+                <div class="border-t border-zinc-200 dark:border-white/10 mt-4 pt-4 flex flex-col gap-3">
+                    <a href="../login.html"
+                        class="block w-full text-center px-4 py-3 rounded-xl text-base font-medium text-zinc-900 dark:text-white bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-white/10 transition">Sign
+                        In</a>
+                    <a href="../register.html"
+                        class="block w-full text-center px-4 py-3 rounded-full text-base font-bold text-white bg-gradient-to-r from-accent-blue via-accent-indigo to-accent-violet shadow-lg transition">Create
+                        Account</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow pt-20">
+
+        <section class="relative min-h-[90vh] flex items-center justify-center overflow-hidden">
+            <div class="absolute inset-0 z-0">
+                <div
+                    class="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-accent-blue/20 blur-[120px] rounded-full animate-pulse-slow">
+                </div>
+                <div class="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-accent-violet/20 blur-[120px] rounded-full animate-pulse-slow"
+                    style="animation-delay: 2s;"></div>
+                <div class="absolute inset-0 bg-mesh opacity-30 dark:opacity-10"></div>
+            </div>
+
+            <div class="container-standard relative z-10 w-full">
+                <div class="flex flex-col lg:flex-row items-center gap-16">
+                    <div class="w-full lg:w-1/2 text-left space-y-8">
+                        <div
+                            class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-zinc-900/5 dark:bg-white/5 border border-zinc-200 dark:border-white/10 backdrop-blur-md">
+                            <span class="relative flex h-2 w-2">
+                                <span
+                                    class="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent-blue opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-accent-blue"></span>
+                            </span>
+                            <span
+                                class="text-xs font-bold tracking-[0.2em] uppercase text-zinc-500 dark:text-zinc-400">Services
+                                v3.0</span>
+                        </div>
+
+                        <h1 class="text-6xl md:text-8xl font-black leading-[0.9] tracking-tighter text-3d-cinematic"
+                            data-aos="fade-right" data-aos-duration="1000">
+                            Everything you need. <br />
+                            <span
+                                class="bg-clip-text text-transparent bg-gradient-to-r from-accent-blue via-accent-indigo to-accent-violet">Nothing
+                                you don't.</span>
+                        </h1>
+
+                        <p
+                            class="text-xl text-zinc-600 dark:text-zinc-400 max-w-lg leading-relaxed border-l-2 border-accent-indigo pl-6"
+                            data-aos="fade-up" data-aos-delay="300">
+                            Explore the comprehensive suite of communication, collaboration, and artificial intelligence
+                            tools built directly into our ecosystem.
+                        </p>
+                    </div>
+
+                    <div class="w-full lg:w-1/2 perspective-wrapper relative hidden lg:block">
+                        <div
+                            class="relative z-10 rounded-[2.5rem] border border-white/20 shadow-2xl bg-gradient-to-br from-white/10 to-transparent backdrop-blur-2xl p-2 transform rotate-y-[-15deg] hover:rotate-y-0 transition-transform duration-700">
+                            <div class="rounded-[2rem] overflow-hidden bg-zinc-900 aspect-video relative group">
+                                <div
+                                    class="absolute inset-0 bg-[url('../assets/collaboration_hero.webp')] bg-cover opacity-60">
+                                </div>
+                                <div
+                                    class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent">
+                                </div>
+                                <div class="absolute bottom-6 left-6 right-6 flex items-end justify-between">
+                                    <div
+                                        class="bg-white/10 backdrop-blur-md px-4 py-2 rounded-xl border border-white/10 text-[10px] font-mono text-white">
+                                        ENCRYPTED_SIGNAL: 100%</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="absolute -bottom-10 -right-10 w-64 h-64 bg-accent-indigo/30 blur-[100px] -z-10">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-32 relative bg-zinc-50 dark:bg-zinc-950 transition-colors duration-500">
+            <div class="container-standard">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-20">
+                    <div class="lg:col-span-8">
+                        <h2 class="text-4xl md:text-6xl font-black tracking-tighter">Standard <br /> <span
+                                class="text-zinc-400">Video Features</span></h2>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div
+                        class="group relative p-1 rounded-[2.5rem] bg-gradient-to-b from-zinc-200 to-transparent dark:from-white/10 dark:to-transparent"
+                        data-aos="zoom-in">
+                        <div onclick="window.location.href='../404.html'"
+                            class="bg-white dark:bg-zinc-900 rounded-[2.4rem] p-10 h-full transition-transform group-hover:-translate-y-2 border border-transparent dark:group-hover:border-accent-blue/30 transition-all duration-500 cursor-pointer">
+                            <div
+                                class="mb-8 p-4 bg-accent-blue/10 text-accent-blue rounded-2xl w-fit group-hover:bg-accent-blue group-hover:text-white transition-colors">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z">
+                                    </path>
+                                </svg>
+                            </div>
+                            <h3 class="text-2xl font-bold mb-4 text-zinc-900 dark:text-white">Ultra HD Video & Audio
+                            </h3>
+                            <p class="text-zinc-500 dark:text-zinc-400 leading-relaxed">Experience crystal clear 4K
+                                video streams with automated background noise cancellation.</p>
+                        </div>
+                    </div>
+                    <div
+                        class="group relative p-1 rounded-[2.5rem] bg-gradient-to-b from-zinc-200 to-transparent dark:from-white/10 dark:to-transparent"
+                        data-aos="zoom-in">
+                        <div onclick="window.location.href='../404.html'"
+                            class="bg-white dark:bg-zinc-900 rounded-[2.4rem] p-10 h-full transition-transform group-hover:-translate-y-2 border border-transparent dark:group-hover:border-accent-violet/30 transition-all duration-500 cursor-pointer">
+                            <div
+                                class="mb-8 p-4 bg-accent-violet/10 text-accent-violet rounded-2xl w-fit group-hover:bg-accent-violet group-hover:text-white transition-colors">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z">
+                                    </path>
+                                </svg>
+                            </div>
+                            <h3 class="text-2xl font-bold mb-4 text-zinc-900 dark:text-white">Advanced Screen Sharing
+                            </h3>
+                            <p class="text-zinc-500 dark:text-zinc-400 leading-relaxed">Share specific windows or
+                                monitors. Multiple participants can share simultaneously side-by-side.</p>
+                        </div>
+                    </div>
+                    <div
+                        class="group relative p-1 rounded-[2.5rem] bg-gradient-to-b from-zinc-200 to-transparent dark:from-white/10 dark:to-transparent"
+                        data-aos="zoom-in">
+                        <div onclick="window.location.href='../404.html'"
+                            class="bg-white dark:bg-zinc-900 rounded-[2.4rem] p-10 h-full transition-transform group-hover:-translate-y-2 border border-transparent dark:group-hover:border-emerald-500/30 transition-all duration-500 cursor-pointer">
+                            <div
+                                class="mb-8 p-4 bg-emerald-500/10 text-emerald-500 rounded-2xl w-fit group-hover:bg-emerald-500 group-hover:text-white transition-colors">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
+                                    </path>
+                                </svg>
+                            </div>
+                            <h3 class="text-2xl font-bold mb-4 text-zinc-900 dark:text-white">Interactive Whiteboards
+                            </h3>
+                            <p class="text-zinc-500 dark:text-zinc-400 leading-relaxed">Built-in infinite canvas for
+                                sketching architecture and dropping sticky notes in real-time.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-32 bg-white dark:bg-[#030305] relative overflow-hidden transition-colors duration-500">
+            <div class="container-standard">
+                <div class="mb-16">
+                    <h2 class="text-sm font-bold text-accent-indigo uppercase tracking-[0.3em] mb-3">Verticals</h2>
+                    <h3
+                        class="text-4xl md:text-6xl font-black text-zinc-900 dark:text-white tracking-tighter leading-tight">
+                        Industry-Specific <br> <span class="text-accent-indigo">Solutions.</span></h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div
+                        class="group elite-glass p-8 rounded-[2.5rem] border border-zinc-200 dark:border-white/10 hover:border-accent-blue/50 transition-all duration-500"
+                        data-aos="fade-up" data-aos-delay="100">
+                        <div
+                            class="w-16 h-16 rounded-2xl bg-accent-blue/10 flex items-center justify-center text-accent-blue mb-8 group-hover:scale-110 transition-transform">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
+                                </path>
+                            </svg>
+                        </div>
+                        <h4 class="text-2xl font-bold text-zinc-900 dark:text-white mb-4">Education Connect</h4>
+                        <p class="text-sm text-zinc-500 dark:text-zinc-400 mb-8 leading-relaxed">Tailored for the
+                            digital classroom. Includes hand-raising, instant polls, and adaptive bandwidth for student
+                            accessibility.</p>
+                        <a href="../404.html"
+                            class="text-accent-blue font-bold text-sm flex items-center gap-2 group/link">Explore
+                            Education <span class="group-hover:translate-x-1 transition-transform">→</span></a>
+                    </div>
+
+                    <div
+                        class="group elite-glass p-8 rounded-[2.5rem] border border-zinc-200 dark:border-white/10 hover:border-emerald-500/50 transition-all duration-500"
+                        data-aos="fade-up" data-aos-delay="200">
+                        <div
+                            class="w-16 h-16 rounded-2xl bg-emerald-500/10 flex items-center justify-center text-emerald-500 mb-8 group-hover:scale-110 transition-transform">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a2 2 0 00-1.96 1.414l-.727 2.903a2 2 0 01-1.942 1.516a11.042 11.042 0 01-5.516-5.516a2 2 0 011.516-1.942l2.903-.727a2 2 0 001.414-1.96l-.477-2.387a2 2 0 00-.547-1.022L7.913 2.502a2 2 0 00-2.812 0L2.502 5.011a2 2 0 00-.502 1.21V6c0 8.284 6.716 15 15 15h.789a2 2 0 001.21-.502l2.51-2.51a2 2 0 000-2.812l-2.083-2.083z">
+                                </path>
+                            </svg>
+                        </div>
+                        <h4 class="text-2xl font-bold text-zinc-900 dark:text-white mb-4">Healthcare Teleport</h4>
+                        <p class="text-sm text-zinc-500 dark:text-zinc-400 mb-8 leading-relaxed">HIPAA-compliant virtual
+                            suites. High-fidelity video for remote diagnostics and secure patient data integration.</p>
+                        <a href="../404.html"
+                            class="text-emerald-500 font-bold text-sm flex items-center gap-2 group/link">Learn
+                            More <span class="group-hover:translate-x-1 transition-transform">→</span></a>
+                    </div>
+
+                    <div
+                        class="group elite-glass p-8 rounded-[2.5rem] border border-zinc-200 dark:border-white/10 hover:border-accent-violet/50 transition-all duration-500"
+                        data-aos="fade-up" data-aos-delay="300">
+                        <div
+                            class="w-16 h-16 rounded-2xl bg-accent-violet/10 flex items-center justify-center text-accent-violet mb-8 group-hover:scale-110 transition-transform">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8V7a4 4 0 00-8 0v4h8z">
+                                </path>
+                            </svg>
+                        </div>
+                        <h4 class="text-2xl font-bold text-zinc-900 dark:text-white mb-4">Global Finance</h4>
+                        <p class="text-sm text-zinc-500 dark:text-zinc-400 mb-8 leading-relaxed">Immutable meeting
+                            records and bank-grade encryption for high-stakes deal brokering and private board sessions.
+                        </p>
+                        <a href="../404.html"
+                            class="text-accent-violet font-bold text-sm flex items-center gap-2 group/link">View
+                            Security <span class="group-hover:translate-x-1 transition-transform">→</span></a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-32 bg-zinc-950 text-white overflow-hidden relative">
+            <div
+                class="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-accent-indigo/10 via-transparent to-transparent">
+            </div>
+            <div class="container-standard relative z-10">
+                <div class="flex flex-col lg:flex-row gap-20 items-center">
+                    <div class="w-full lg:w-1/2">
+                        <div class="w-full aspect-square relative">
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <div
+                                    class="w-64 h-64 rounded-full border border-accent-indigo/20 animate-[spin_10s_linear_infinite]">
+                                </div>
+                                <div
+                                    class="absolute w-80 h-80 rounded-full border border-white/5 animate-[spin_15s_linear_infinite_reverse]">
+                                </div>
+                                <div class="w-32 h-32 bg-accent-indigo rounded-full blur-[80px] animate-pulse"></div>
+                                <div
+                                    class="relative z-10 elite-glass p-8 rounded-3xl border border-white/10 backdrop-blur-3xl shadow-2xl">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="w-full lg:w-1/2 space-y-10">
+                        <div
+                            class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-violet/10 text-accent-violet text-xs font-bold uppercase tracking-widest border border-accent-violet/20"
+                            data-aos="fade-right" data-aos-delay="100">
+                            AI Only
+                        </div>
+                        <h2 class="text-5xl md:text-7xl font-black tracking-tight leading-none"
+                            data-aos="fade-right" data-aos-delay="200">The Neural <br /> <span
+                                class="text-accent-indigo font-light italic">Engine.</span></h2>
+                        <p class="text-xl text-zinc-400 leading-relaxed"
+                            data-aos="fade-right" data-aos-delay="300">Upgrade to AI features to unlock our
+                            proprietary on-device language models, completely transforming how your team documents and
+                            interacts.</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div onclick="window.location.href='../404.html'"
+                                class="p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors cursor-pointer"
+                                data-aos="zoom-in-up" data-aos-delay="400">
+                                <h4 class="font-bold text-lg mb-2 text-white">Automated Minutes</h4>
+                                <p class="text-sm text-zinc-500">Structured summaries categorized by financial, legal,
+                                    and operational topics.</p>
+                            </div>
+                            <div onclick="window.location.href='../404.html'"
+                                class="p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors cursor-pointer"
+                                data-aos="zoom-in-up" data-aos-delay="500">
+                                <h4 class="font-bold text-lg mb-2 text-white">Sentiment Readouts</h4>
+                                <p class="text-sm text-zinc-500">Voice inflection analysis providing host readouts on
+                                    stakeholder alignment.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section
+            class="py-40 bg-white dark:bg-zinc-950 flex justify-center items-center text-center transition-colors duration-500">
+            <div class="max-w-4xl px-4">
+                <h2
+                    class="text-5xl md:text-8xl font-black tracking-tighter mb-10 italic text-zinc-900 dark:text-white uppercase">
+                    Ready to upgrade?</h2>
+                <div
+                    class="inline-block p-1 rounded-full bg-gradient-to-r from-accent-blue via-accent-indigo to-accent-violet">
+                    <a href="../register.html"
+                        class="block px-12 py-5 rounded-full bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white text-xl font-black hover:bg-transparent hover:text-white transition-all">START
+                        FOR FREE</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer
+        class="bg-gray-50 dark:bg-zinc-950 border-t border-zinc-200 dark:border-white/10 pt-20 pb-10 mt-auto transition-colors duration-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+                <div class="col-span-1 md:col-span-1">
+                    <a href="../home1.html" class="flex items-center gap-2.5 mb-6 group">
+                        <img src="../assets/logo.webp" class="logo-custom-style" alt="Logo">
+                    </a>
+                    <p class="text-zinc-500 dark:text-zinc-400 text-sm leading-relaxed">Empowering teams, educators, and
+                        interviewers with secure, high-fidelity video communication tools.</p>
+                </div>
+                <div>
+                    <h3
+                        class="text-xs font-bold text-zinc-900 dark:text-white uppercase tracking-widest mb-6 border-b border-zinc-200 dark:border-white/10 pb-2 inline-block">
+                        Platform</h3>
+                    <ul class="space-y-4">
+                        <li><a href="../home1.html"
+                                class="text-zinc-600 dark:text-zinc-400 hover:text-accent-indigo transition text-sm">Home 1
+                                </a></li>
+                        <li><a href="../home2.html"
+                                class="text-zinc-600 dark:text-zinc-400 hover:text-accent-indigo transition text-sm">Home 2
+                                </a></li>
+                        <li><a href="../dashboard.html"
+                                class="text-zinc-600 dark:text-zinc-400 hover:text-accent-indigo transition text-sm">
+                                Dashboard</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3
+                        class="text-xs font-bold text-zinc-900 dark:text-white uppercase tracking-widest mb-6 border-b border-zinc-200 dark:border-white/10 pb-2 inline-block">
+                        Company</h3>
+                    <ul class="space-y-4">
+                        <li><a href="about.html"
+                                class="text-zinc-600 dark:text-zinc-400 hover:text-accent-indigo transition text-sm">About
+                                Us</a></li>
+                        <!-- <li><a href="services.html"
+                                class="text-accent-indigo font-semibold transition text-sm">Services</a></li> -->
+                        <li><a href="blog.html"
+                                class="text-zinc-600 dark:text-zinc-400 hover:text-accent-indigo transition text-sm">Blog</a>
+                        </li>
+                        <li><a href="contact.html"
+                                class="text-zinc-600 dark:text-zinc-400 hover:text-accent-indigo transition text-sm">Contact
+                                </a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3
+                        class="text-xs font-bold text-zinc-900 dark:text-white uppercase tracking-widest mb-6 border-b border-zinc-200 dark:border-white/10 pb-2 inline-block">
+                        Account</h3>
+                    <ul class="space-y-4">
+                            <li><a href="../login.html"
+                                    class="text-zinc-600 dark:text-zinc-400 hover:text-accent-indigo transition text-sm">Sign In</a></li>
+                        <li><a href="../register.html"
+                                class="text-zinc-600 dark:text-zinc-400 hover:text-accent-indigo transition text-sm">Create
+                                Account</a></li>
+                        <!-- <li><a href="../dashboard.html"
+                                class="text-zinc-600 dark:text-zinc-400 hover:text-accent-indigo transition text-sm">Host
+                                Dashboard</a></li> -->
+                    </ul>
+                </div>
+            </div>
+            <div
+                class="border-t border-zinc-200 dark:border-white/5 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <p class="text-sm text-zinc-500 dark:text-zinc-500 font-medium">© 2026 Teams. All rights reserved.</p>
+                <div class="flex gap-6">
+                    <a href="../404.html" class="text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all transform hover:scale-110" title="Twitter">
+                        <i class="fab fa-x-twitter text-lg"></i>
+                    </a>
+                    <a href="../404.html" class="text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all transform hover:scale-110" title="LinkedIn">
+                        <i class="fab fa-linkedin-in text-lg"></i>
+                    </a>
+                    <a href="../404.html" class="text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all transform hover:scale-110" title="GitHub">
+                        <i class="fab fa-github text-lg"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/script.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            AOS.init({
+                duration: 800,
+                once: true,
+                easing: 'ease-out-cubic'
+            });
+        });
+    </script>
+
+</body>
+
+</html>

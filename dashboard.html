@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stackly | Collaboration Dashboard</title>
+    <script>
+        // Initialize theme before render to prevent flash
+        (function() {
+            try {
+                const theme = localStorage.theme;
+                const supportDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (theme === 'dark' || (!theme && supportDarkMode)) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            } catch (e) {}
+        })();
+
+        // Suppress Tailwind CDN production warning
+        const originalWarn = console.warn;
+        console.warn = (...args) => {
+            if (args[0] && typeof args[0] === 'string' && args[0].includes('cdn.tailwindcss.com')) return;
+            originalWarn(...args);
+        };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        // Auth Check Removed - Dashboard is now open access
+
+
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        zinc: {
+                            850: '#1A1D23',
+                            900: '#11141B',
+                            950: '#0B0E14',
+                        },
+                        brand: {
+                            navy: '#0B0E14',
+                            indigo: '#6366F1',
+                            violet: '#8B5CF6',
+                            cyan: '#06B6D4',
+                        },
+                        accent: {
+                            cyan: '#06B6D4',
+                            ocean: '#0284c7',
+                            emerald: '#10b981',
+                            violet: '#8B5CF6',
+                            indigo: '#6366F1',
+                        },
+                        rich: {
+                            black: '#0B0E14',
+                            slate: '#11141B',
+                            card: '#1A1D23',
+                            light: '#f8fafc',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Next-Gen Glassmorphism 2.0 KPI Cards */
+        .kpi-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(32px) saturate(180%);
+            -webkit-backdrop-filter: blur(32px) saturate(180%);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px -2px rgba(0,0,0,0.05);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .dark .kpi-card {
+            background: rgba(11, 14, 20, 0.6);
+            border: 0.5px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        /* Stat Card Definition */
+        .stat-card {
+            background: white;
+            border-radius: 1.25rem;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .dark .stat-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Next-Gen Chart Containers */
+        .chart-container {
+            background: rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(32px) saturate(180%);
+            -webkit-backdrop-filter: blur(32px) saturate(180%);
+            border: 0.5px solid rgba(255, 255, 255, 0.4);
+            border-radius: 2rem;
+            padding: 2rem;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+
+        .dark .chart-container {
+            background: rgba(11, 14, 20, 0.6);
+            border: 0.5px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        /* Tab Visibility */
+        .tab-content {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.4s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .nav-tab.active {
+            color: #6366F1;
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 999px;
+        }
+
+        /* Pulse Animation */
+        .live-pulse {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        .dark ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 10px; }
+
+        /* Total Responsive Overhaul - Fresh Implementation */
+        @media (max-width: 1024px) {
+            .dashboard-container { padding: 0 1.5rem !important; }
+            .grid-cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+            .max-w-7xl { padding-left: 1.5rem !important; padding-right: 1.5rem !important; }
+        }
+
+        @media (max-width: 768px) {
+            /* Layout adjustments */
+            header.flex { flex-direction: column !important; text-align: center !important; gap: 1rem !important; }
+            .flex-col.md\:flex-row { flex-direction: column !important; align-items: center !important; text-align: center !important; }
+            
+            /* Grids */
+            .grid-cols-2, .grid-cols-3, .grid-cols-4 { grid-template-columns: 1fr !important; gap: 1rem !important; }
+            .lg\:col-span-2 { grid-column: span 1 / span 1 !important; }
+            
+            /* Spacing */
+            .p-10 { padding: 1rem !important; }
+            .mb-16 { margin-bottom: 2rem !important; }
+            .mb-12 { margin-bottom: 1.5rem !important; }
+            
+            /* Typography */
+            .text-4xl { font-size: 2rem !important; }
+            .text-3xl { font-size: 1.5rem !important; }
+        }
+
+        @media (max-width: 480px) {
+            /* Mobile Specific Controls */
+            .chart-container { padding: 1.25rem !important; }
+            .kpi-card { padding: 1.25rem !important; border-radius: 1.25rem !important; }
+            
+            /* Table responsiveness */
+            .overflow-hidden.stat-card { overflow-x: auto !important; }
+            table { min-width: 600px !important; }
+            
+            /* Hidden elements */
+            .hidden.sm\:block { display: none !important; }
+            
+            /* Spacing */
+            .gap-6 { gap: 1.25rem !important; }
+        }
+
+        @media (max-width: 375.2px) {
+            .nav-tab { padding-left: 0.5rem !important; padding-right: 0.5rem !important; font-size: 8px !important; }
+            .px-6 { padding-left: 1rem !important; padding-right: 1rem !important; }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<body class="min-h-screen p-6 md:p-10 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-zinc-200 transition-colors duration-500">
+
+    <div class="dashboard-container">
+        
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row items-center justify-between mb-10 gap-6 pb-6 border-b border-slate-500/10 dark:border-white/5">
+            <div class="flex items-center gap-10">
+                <a href="home1.html" class="flex items-center gap-3 group">
+                    <img src="assets/logo.webp" alt="Stackly" class="h-8 w-auto group-hover:scale-105 transition-transform">
+                </a>
+                
+            </div>
+
+            <div class="flex items-center gap-6">
+                <div class="flex items-center gap-3 h-10 px-4 bg-slate-500/5 dark:bg-white/5 rounded-full border border-slate-500/10 dark:border-white/5">
+                    <button id="theme-toggle" class="w-6 h-6 rounded-full flex items-center justify-center transition-all hover:text-accent-cyan">
+                        <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                    <div class="h-4 w-[1px] bg-slate-500/10"></div>
+                    <div class="flex items-center gap-3">
+                        <img src="assets/avatar_admin.webp" class="w-7 h-7 rounded-lg object-cover ring-2 ring-accent-cyan/20" alt="Admin">
+                        <div class="hidden sm:block">
+                            <p class="text-[10px] font-black uppercase tracking-widest leading-none mb-1 text-slate-900 dark:text-white">Admin</p>
+                            <p class="text-[9px] text-slate-500 font-bold uppercase tracking-tighter">System Architect</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button onclick="window.location.href='404.html'" class="bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 px-6 py-2.5 rounded-full text-[10px] font-black uppercase tracking-[0.2em] hover:scale-105 transition-all shadow-xl">
+                        New Meeting
+                    </button>
+                    <button onclick="logout()" class="w-10 h-10 rounded-full border border-slate-500/10 flex items-center justify-center hover:bg-red-500/10 hover:text-red-500 transition-all">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <div class="flex justify-center mb-16 overflow-x-auto no-scrollbar">
+            <nav class="flex items-center gap-1 p-1.5 rounded-full bg-slate-500/5 dark:bg-white/5 border border-slate-500/10 dark:border-white/5 backdrop-blur-md min-w-max">
+                <button onclick="switchTab('overview', this)" class="nav-tab active px-6 py-2.5 text-[10px] sm:text-xs font-black uppercase tracking-widest whitespace-nowrap">Overview</button>
+                <button onclick="switchTab('live', this)" class="nav-tab px-6 py-2.5 text-[10px] sm:text-xs font-black uppercase tracking-widest text-slate-500 hover:text-accent-cyan transition-colors whitespace-nowrap">Live Meetings</button>
+                <button onclick="switchTab('recordings', this)" class="nav-tab px-6 py-2.5 text-[10px] sm:text-xs font-black uppercase tracking-widest text-slate-500 hover:text-accent-cyan transition-colors whitespace-nowrap">Recordings</button>
+                <button onclick="switchTab('schedule', this)" class="nav-tab px-6 py-2.5 text-[10px] sm:text-xs font-black uppercase tracking-widest text-slate-500 hover:text-accent-cyan transition-colors whitespace-nowrap">Schedule</button>
+                <button onclick="switchTab('participants', this)" class="nav-tab px-6 py-2.5 text-[10px] sm:text-xs font-black uppercase tracking-widest text-slate-500 hover:text-accent-cyan transition-colors whitespace-nowrap">Participants</button>
+                <button onclick="switchTab('settings', this)" class="nav-tab px-6 py-2.5 text-[10px] sm:text-xs font-black uppercase tracking-widest text-slate-500 hover:text-accent-cyan transition-colors whitespace-nowrap">Settings</button>
+            </nav>
+        </div>
+
+        <!-- ================= SECTION: OVERVIEW ================= -->
+        <div id="overview" class="tab-content active">
+            <div class="mb-12">
+                <h1 class="text-4xl font-black tracking-tight mb-2 dark:text-white">Workspace Overview</h1>
+                <p class="text-slate-500 font-medium text-sm">Real-time collaboration metrics and platform health.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+                <div class="kpi-card flex flex-col justify-between min-h-[160px]" data-aos="fade-up" data-aos-delay="100">
+                    <div class="flex justify-between items-start">
+                        <div class="w-10 h-10 rounded-xl bg-accent-cyan/10 flex items-center justify-center text-accent-cyan">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" stroke-width="2"/></svg>
+                        </div>
+                        <div class="live-pulse"></div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-black text-slate-900 dark:text-white mb-1">24</div>
+                        <p class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Meetings Today</p>
+                    </div>
+                </div>
+
+                <div class="kpi-card flex flex-col justify-between min-h-[160px]" data-aos="fade-up" data-aos-delay="200">
+                    <div class="w-10 h-10 rounded-xl bg-accent-violet/10 flex items-center justify-center text-accent-violet">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 01-9-3.812" stroke-width="2"/></svg>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-black text-slate-900 dark:text-white mb-1">1,284</div>
+                        <p class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Active Participants</p>
+                    </div>
+                </div>
+
+                <div class="kpi-card flex flex-col justify-between min-h-[160px]" data-aos="fade-up" data-aos-delay="300">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-500">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-width="2"/></svg>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-black text-slate-900 dark:text-white mb-1">456h</div>
+                        <p class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Recording Time</p>
+                    </div>
+                </div>
+
+                <div class="kpi-card flex flex-col justify-between min-h-[160px]" data-aos="fade-up" data-aos-delay="400">
+                    <div class="w-10 h-10 rounded-xl bg-accent-cyan/10 flex items-center justify-center text-accent-cyan">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 7v10c0 2 1.5 3 3.5 3h9c2 0 3.5-1 3.5-3V7c0-2-1.5-3-3.5-3h-9C5.5 4 4 5 4 7z" stroke-width="2"/></svg>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-black text-slate-900 dark:text-white mb-1">82%</div>
+                        <p class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Storage Used</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+                <!-- Activity Chart -->
+                <div class="lg:col-span-2 chart-container" data-aos="zoom-in" data-aos-delay="500">
+                    <div class="flex justify-between items-center mb-8">
+                        <div>
+                            <h3 class="text-sm font-black uppercase tracking-widest text-slate-900 dark:text-white">Meeting Activity</h3>
+                            <p class="text-xs text-slate-500">Session frequency over the last 7 days</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <span class="w-2 h-2 rounded-full bg-accent-cyan"></span>
+                            <span class="w-2 h-2 rounded-full bg-accent-violet"></span>
+                        </div>
+                    </div>
+                    <canvas id="activityChart" class="max-h-[300px]"></canvas>
+                </div>
+
+                <!-- Distribution Chart -->
+                <div class="chart-container" data-aos="zoom-in" data-aos-delay="600">
+                    <h3 class="text-sm font-black uppercase tracking-widest text-slate-900 dark:text-white mb-8">Meeting Types</h3>
+                    <div class="aspect-square flex items-center justify-center relative">
+                        <canvas id="typeChart"></canvas>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                            <span class="text-2xl font-black dark:text-white">540</span>
+                            <span class="text-[8px] font-bold text-slate-500 uppercase tracking-widest">Total Ops</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= SECTION: LIVE MEETINGS ================= -->
+        <div id="live" class="tab-content">
+            <h2 class="text-2xl font-black mb-8 text-slate-900 dark:text-white">Active Sessions</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Session 1 -->
+                <div class="kpi-card group overflow-hidden border-none shadow-xl hover:shadow-accent-cyan/20">
+                    <div class="relative aspect-video rounded-xl overflow-hidden mb-6">
+                        <img src="assets/tech4.webp" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="Session">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                        <div class="absolute top-3 left-3 flex items-center gap-2 bg-black/50 backdrop-blur-md px-3 py-1.5 rounded-lg border border-white/10">
+                            <div class="live-pulse"></div>
+                            <span class="text-[8px] font-black text-white uppercase tracking-widest">Live Now</span>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-widest bg-accent-cyan/10 text-accent-cyan">Design</span>
+                            <span class="text-[10px] font-medium text-slate-500">Global Sync</span>
+                        </div>
+                        <h3 class="font-bold text-slate-900 dark:text-white leading-tight">Product Strategy - UI/UX Refinement Session</h3>
+                        <div class="flex items-center justify-between pt-4 border-t border-slate-500/10 dark:border-white/5">
+                            <div class="flex -space-x-2">
+                                <div class="w-6 h-6 rounded-full border-2 border-white dark:border-zinc-900 bg-accent-violet"></div>
+                                <div class="w-6 h-6 rounded-full border-2 border-white dark:border-zinc-900 bg-accent-emerald"></div>
+                                <div class="w-6 h-6 rounded-full border-2 border-white dark:border-zinc-900 bg-accent-cyan"></div>
+                            </div>
+                            <button onclick="window.location.href='404.html'" class="text-[9px] font-black uppercase tracking-widest text-accent-cyan hover:underline">Join Now</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Session 2 -->
+                <div class="kpi-card group overflow-hidden border-none shadow-xl hover:shadow-accent-violet/20">
+                    <div class="relative aspect-video rounded-xl overflow-hidden mb-6">
+                        <img src="assets/tech5.webp" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="Session">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                        <div class="absolute top-3 left-3 flex items-center gap-2 bg-black/50 backdrop-blur-md px-3 py-1.5 rounded-lg border border-white/10">
+                            <div class="live-pulse"></div>
+                            <span class="text-[8px] font-black text-white uppercase tracking-widest">Live Now</span>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-widest bg-accent-violet/10 text-accent-violet">Engineering</span>
+                            <span class="text-[10px] font-medium text-slate-500">Sprint Sync</span>
+                        </div>
+                        <h3 class="font-bold text-slate-900 dark:text-white leading-tight">Architecture Review - Gateway-V4 Optimization</h3>
+                        <div class="flex items-center justify-between pt-4 border-t border-slate-500/10 dark:border-white/5">
+                            <div class="flex -space-x-2">
+                                <div class="w-6 h-6 rounded-full border-2 border-white dark:border-zinc-900 bg-amber-500"></div>
+                                <div class="w-6 h-6 rounded-full border-2 border-white dark:border-zinc-900 bg-indigo-500"></div>
+                            </div>
+                            <button onclick="window.location.href='404.html'" class="text-[9px] font-black uppercase tracking-widest text-accent-cyan hover:underline">Join Now</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Project Intelligence & Resource Optimization -->
+            <div class="mt-16" data-aos="fade-up">
+                <div class="flex items-center justify-between mb-8">
+                    <div>
+                        <h2 class="text-2xl font-black dark:text-white">Project Intelligence</h2>
+                        <p class="text-slate-500 text-sm">Real-time neural processing and resource optimization metrics.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- NPU Load -->
+                    <div class="stat-card p-6 border border-slate-500/10">
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-[10px] font-black uppercase tracking-widest text-slate-500">NPU Load</span>
+                            <span class="text-xs font-bold text-accent-cyan">84%</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                            <div class="h-full bg-accent-cyan rounded-full" style="width: 84%"></div>
+                        </div>
+                    </div>
+                    <!-- Synthesis Latency -->
+                    <div class="stat-card p-6 border border-slate-500/10 text-center">
+                        <p class="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2">Synthesis Latency</p>
+                        <p class="text-3xl font-black text-slate-900 dark:text-white">1.4s</p>
+                    </div>
+                    <!-- Knowledge Nodes -->
+                    <div class="stat-card p-6 border border-slate-500/10 text-center">
+                        <p class="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2">Knowledge Graph</p>
+                        <p class="text-3xl font-black text-slate-900 dark:text-white">12,482 <span class="text-[10px] font-bold text-accent-violet">Nodes</span></p>
+                    </div>
+                    <!-- Efficiency -->
+                    <div class="stat-card p-6 border border-slate-500/10 text-center">
+                        <p class="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2">AI Efficiency</p>
+                        <p class="text-3xl font-black text-emerald-500">98.2%</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= SECTION: RECORDINGS ================= -->
+        <div id="recordings" class="tab-content">
+            <h2 class="text-4xl font-black tracking-tight mb-8 text-slate-900 dark:text-white">Recent Recordings</h2>
+            <div class="stat-card overflow-hidden">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="bg-slate-500/5 text-[9px] font-black uppercase tracking-widest border-b border-slate-500/10 text-slate-500 dark:text-slate-400">
+                            <th class="px-6 py-4">Title</th>
+                            <th class="px-6 py-4">Date</th>
+                            <th class="px-6 py-4 text-center">Duration</th>
+                            <th class="px-6 py-4 text-center">Quality</th>
+                            <th class="px-6 py-4 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-xs">
+                        <tr class="border-b border-slate-500/5 hover:bg-slate-500/5 transition-colors">
+                            <td class="px-6 py-5 font-bold text-slate-900 dark:text-white">Investor Presentation - Pitch Deck Review</td>
+                            <td class="px-6 py-5 text-slate-500">Oct 12, 2026</td>
+                            <td class="px-6 py-5 text-center">58:20</td>
+                            <td class="px-6 py-5 text-center"><span class="bg-accent-cyan/10 text-accent-cyan px-2 py-0.5 rounded text-[9px] font-bold">4K</span></td>
+                            <td class="px-6 py-5 text-right"><button onclick="window.location.href='404.html'" class="text-accent-cyan hover:underline font-bold uppercase tracking-widest text-[9px]">Download</button></td>
+                        </tr>
+                        <tr class="border-b border-slate-500/5 hover:bg-slate-500/5 transition-colors">
+                            <td class="px-6 py-5 font-bold text-slate-900 dark:text-white">Internal Sprint Retro - Oct Week 2</td>
+                            <td class="px-6 py-5 text-slate-500">Oct 11, 2026</td>
+                            <td class="px-6 py-5 text-center">45:10</td>
+                            <td class="px-6 py-5 text-center"><span class="bg-slate-500/10 text-slate-400 px-2 py-0.5 rounded text-[9px] font-bold">1080P</span></td>
+                            <td class="px-6 py-5 text-right"><button onclick="window.location.href='404.html'" class="text-accent-cyan hover:underline font-bold uppercase tracking-widest text-[9px]">Download</button></td>
+                        </tr>
+                        <tr class="hover:bg-slate-500/5 transition-colors">
+                            <td class="px-6 py-5 font-bold text-slate-900 dark:text-white">Architecture Review for Gateway-V3</td>
+                            <td class="px-6 py-5 text-slate-500">Oct 10, 2026</td>
+                            <td class="px-6 py-5 text-center">1:24:00</td>
+                            <td class="px-6 py-5 text-center"><span class="bg-accent-cyan/10 text-accent-cyan px-2 py-0.5 rounded text-[9px] font-bold">4K</span></td>
+                            <td class="px-6 py-5 text-right"><button onclick="window.location.href='404.html'" class="text-accent-cyan hover:underline font-bold uppercase tracking-widest text-[9px]">Download</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ================= SECTION: SCHEDULE ================= -->
+        <div id="schedule" class="tab-content">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-4xl font-black tracking-tight text-slate-900 dark:text-white">Meeting Schedule</h2>
+                <button onclick="window.location.href='404.html'" class="bg-accent-cyan text-white px-6 py-2.5 rounded-lg text-xs font-black uppercase tracking-widest shadow-lg shadow-accent-cyan/20">Create Event</button>
+            </div>
+            <div class="space-y-4">
+                <!-- Day Group -->
+                <div class="mb-8">
+                    <h3 class="text-xs font-black uppercase tracking-[0.3em] text-slate-500 mb-6">Today, Oct 12</h3>
+                    <div class="space-y-4">
+                        <div class="stat-card p-6 flex items-center gap-6">
+                            <div class="text-center min-w-[60px] border-r border-slate-500/10 pr-6">
+                                <span class="block text-lg font-black leading-none text-slate-900 dark:text-white">14:00</span>
+                                <span class="text-[9px] font-bold text-slate-500 uppercase">PM</span>
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="font-bold text-slate-900 dark:text-white">Quarterly Business Review</h4>
+                                <p class="text-xs text-slate-500 font-medium">All Hands • Main Stage Room</p>
+                            </div>
+                            <div class="flex -space-x-1">
+                                <div class="w-6 h-6 rounded-full border border-slate-900 bg-accent-cyan"></div>
+                                <div class="w-6 h-6 rounded-full border border-slate-900 bg-accent-violet"></div>
+                                <div class="w-6 h-6 rounded-full border border-slate-900 bg-slate-700"></div>
+                            </div>
+                        </div>
+                        <div class="stat-card p-6 flex items-center gap-6">
+                            <div class="text-center min-w-[60px] border-r border-slate-500/10 pr-6">
+                                <span class="block text-lg font-black leading-none text-slate-900 dark:text-white">16:30</span>
+                                <span class="text-[9px] font-bold text-slate-500 uppercase">PM</span>
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="font-bold text-slate-900 dark:text-white">Code Deployment Prep</h4>
+                                <p class="text-xs text-slate-500 font-medium">Dev Tier-1 Only</p>
+                            </div>
+                            <button onclick="window.location.href='404.html'" class="text-accent-cyan text-[10px] font-black uppercase tracking-widest">Edit</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= SECTION: PARTICIPANTS ================= -->
+        <div id="participants" class="tab-content">
+            <h2 class="text-4xl font-black tracking-tight mb-8 text-slate-900 dark:text-white">Team Directory</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Member 1 -->
+                <div class="stat-card p-6 flex flex-col items-center text-center">
+                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-accent-cyan to-accent-ocean mb-4 flex items-center justify-center text-2xl font-black text-white shadow-xl shadow-accent-cyan/20">AD</div>
+                    <h3 class="font-bold text-lg text-slate-900 dark:text-white">Admin Developer</h3>
+                    <span class="text-xs text-slate-500 font-medium mb-6">System Architect</span>
+                    <div class="flex gap-2 w-full">
+                        <button onclick="window.location.href='404.html'" class="flex-1 bg-accent-cyan/10 text-accent-cyan py-2 rounded text-[10px] font-black uppercase tracking-widest hover:bg-accent-cyan hover:text-white transition-all">Profile</button>
+                        <button onclick="window.location.href='404.html'" class="flex-1 border border-slate-500/10 py-2 rounded text-[10px] font-black uppercase tracking-widest hover:bg-slate-500/5 transition-all">Message</button>
+                    </div>
+                </div>
+                <!-- Member 2 -->
+                <div class="stat-card p-6 flex flex-col items-center text-center">
+                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-accent-emerald to-accent-ocean mb-4 flex items-center justify-center text-2xl font-black text-white relative">
+                        SK
+                        <div class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full border-4 border-slate-900 bg-accent-emerald shadow-lg"></div>
+                    </div>
+                    <h3 class="font-bold text-lg text-slate-900 dark:text-white">Sarah Knight</h3>
+                    <span class="text-xs text-slate-500 font-medium mb-6">Product Lead</span>
+                    <div class="flex gap-2 w-full">
+                        <button onclick="window.location.href='404.html'" class="flex-1 bg-accent-cyan/10 text-accent-cyan py-2 rounded text-[10px] font-black uppercase tracking-widest hover:bg-accent-cyan hover:text-white transition-all">Profile</button>
+                        <button onclick="window.location.href='404.html'" class="flex-1 border border-slate-500/10 py-2 rounded text-[10px] font-black uppercase tracking-widest hover:bg-slate-500/5 transition-all">Message</button>
+                    </div>
+                </div>
+                <!-- Member 3 -->
+                <div class="stat-card p-6 flex flex-col items-center text-center">
+                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-accent-violet to-accent-ocean mb-4 flex items-center justify-center text-2xl font-black text-white">JD</div>
+                    <h3 class="font-bold text-lg text-slate-900 dark:text-white">James Dalton</h3>
+                    <span class="text-xs text-slate-500 font-medium mb-6">UI/UX Director</span>
+                    <div class="flex gap-2 w-full">
+                        <button onclick="window.location.href='404.html'" class="flex-1 bg-accent-cyan/10 text-accent-cyan py-2 rounded text-[10px] font-black uppercase tracking-widest hover:bg-accent-cyan hover:text-white transition-all">Profile</button>
+                        <button onclick="window.location.href='404.html'" class="flex-1 border border-slate-500/10 py-2 rounded text-[10px] font-black uppercase tracking-widest hover:bg-slate-500/5 transition-all">Message</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= SECTION: SETTINGS ================= -->
+        <div id="settings" class="tab-content">
+            <h2 class="text-4xl font-black tracking-tight mb-8 text-slate-900 dark:text-white">System Control</h2>
+            <div class="stat-card p-8 max-w-2xl">
+                <div class="space-y-8">
+                    <!-- Profile Setting -->
+                    <div>
+                        <h4 class="text-xs font-black uppercase tracking-widest text-slate-500 mb-4">Authentication Node</h4>
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-slate-500/10 border border-slate-500/20 flex items-center justify-center text-[10px] font-black">AD-241</div>
+                            <div class="flex-1">
+                                <p class="text-sm font-bold text-slate-900 dark:text-white">Encrypted Admin Access</p>
+                                <p class="text-xs text-slate-500">Node ID: a3f-99-dash-12</p>
+                            </div>
+                            <button onclick="window.location.href='404.html'" class="text-[10px] font-black uppercase tracking-widest text-accent-cyan">Regenerate Key</button>
+                        </div>
+                    </div>
+                    <!-- UI preferences -->
+                    <div>
+                        <h4 class="text-xs font-black uppercase tracking-widest text-slate-500 mb-4">Interface Protocols</h4>
+                        <div class="flex items-center justify-between py-4 border-b border-slate-500/5">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-900 dark:text-zinc-300">Haptic Feedback</span>
+                            <div class="w-10 h-5 bg-accent-cyan rounded-full relative cursor-pointer"><div class="absolute right-0.5 top-0.5 w-4 h-4 bg-white rounded-full"></div></div>
+                        </div>
+                        <div class="flex items-center justify-between py-4 border-b border-slate-500/5">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-900 dark:text-zinc-300">High Contrast HUD</span>
+                            <div class="w-10 h-5 bg-slate-700/50 rounded-full relative cursor-pointer"><div class="absolute left-0.5 top-0.5 w-4 h-4 bg-slate-500 rounded-full"></div></div>
+                        </div>
+                    </div>
+                    <!-- Danger zone -->
+                    <div>
+                        <button onclick="window.location.href='404.html'" class="text-[10px] font-black uppercase tracking-widest text-red-500 border border-red-500/20 px-4 py-2 rounded hover:bg-red-500/5 transition-all">Wipe Local Cached Session</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="js/script.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+    <script>
+        // Tab Switching Logic
+        function switchTab(tabId, btn) {
+            // hide all
+            document.querySelectorAll('.tab-content').forEach(c => {
+                c.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            
+            // show target
+            const target = document.getElementById(tabId);
+            target.classList.add('active');
+            btn.classList.add('active');
+            
+            // Refresh AOS to catch new elements
+            AOS.refresh();
+        }
+
+
+        function logout() {
+            localStorage.removeItem('isAuthenticated');
+            window.location.href = 'home1.html';
+        }
+
+        // Initialize AOS
+        document.addEventListener('DOMContentLoaded', () => {
+            AOS.init({
+                duration: 800,
+                once: true,
+                easing: 'ease-out-quad'
+            });
+        });
+    </script>
+    <script>
+        // Chart Initialization & Dynamic Theme Refresh
+        let activityChart, typeChart;
+
+        function initCharts() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#94a3b8' : '#64748b';
+            const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+
+            // Destroy existing charts before re-initialization
+            if (activityChart) activityChart.destroy();
+            if (typeChart) typeChart.destroy();
+
+            // Activity Chart
+            const canvasActivity = document.getElementById('activityChart');
+            if (canvasActivity) {
+                const ctxActivity = canvasActivity.getContext('2d');
+                activityChart = new Chart(ctxActivity, {
+                    type: 'line',
+                    data: {
+                        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                        datasets: [{
+                            label: 'Team Sessions',
+                            data: [12, 19, 15, 25, 22, 10, 8],
+                            borderColor: '#0ea5e9',
+                            backgroundColor: 'rgba(14, 165, 233, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            borderWidth: 3,
+                            pointBackgroundColor: '#0ea5e9',
+                            pointRadius: 4
+                        }, {
+                            label: 'Client Meetings',
+                            data: [5, 8, 12, 10, 15, 4, 3],
+                            borderColor: '#8b5cf6',
+                            backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            borderWidth: 3,
+                            pointBackgroundColor: '#8b5cf6',
+                            pointRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { 
+                                beginAtZero: true, 
+                                grid: { color: gridColor },
+                                ticks: { color: textColor, font: { size: 10 } }
+                            },
+                            x: { 
+                                grid: { display: false },
+                                ticks: { color: textColor, font: { size: 10 } }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Type Chart
+            const canvasType = document.getElementById('typeChart');
+            if (canvasType) {
+                const ctxType = canvasType.getContext('2d');
+                typeChart = new Chart(ctxType, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Internal', 'Client', 'Design', 'Other'],
+                        datasets: [{
+                            data: [45, 25, 20, 10],
+                            backgroundColor: ['#0ea5e9', '#8b5cf6', '#10b981', '#f59e0b'],
+                            borderWidth: 0,
+                            hoverOffset: 10
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '80%',
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initCharts);
+        window.addEventListener('themeChanged', initCharts);
+        
+        // Ensure charts rescale on window resize (especially for orientation changes)
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                if (activityChart) activityChart.resize();
+                if (typeChart) typeChart.resize();
+            }, 250);
+        });
+
+        if (typeof AOS !== 'undefined') {
+            AOS.init({ duration: 1000, once: true, easing: 'ease-in-out' });
+        }
+    </script>
+</body>
+
+</html>

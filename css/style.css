@@ -1,0 +1,314 @@
+/* =========================================================================
+   Teams Template - Custom Stylesheet
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   0. WiTalk Theme Variables & Design System
+   ------------------------------------------------------------------------- */
+:root {
+    --brand-navy: #0B0E14;
+    --brand-indigo: #6366F1;
+    --brand-violet: #8B5CF6;
+    --brand-cyan: #06B6D4;
+    --white: #ffffff;
+    --glass-white: rgba(255, 255, 255, 0.1);
+    
+    /* Legacy variable mappings for safety */
+    --primary-purple: var(--brand-indigo);
+    --accent-cyan: var(--brand-cyan);
+    --dark-navy: var(--brand-navy);
+}
+
+/* -------------------------------------------------------------------------
+   1. Smooth Theme Transitions (Dark/Light Mode)
+   ------------------------------------------------------------------------- */
+
+html {
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Apply smooth transitions to background and border colors for all elements */
+body * {
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+/* -------------------------------------------------------------------------
+   2. Custom Scrollbar (Microsoft Teams / Native App Style)
+   ------------------------------------------------------------------------- */
+/* Applied by adding the 'custom-scrollbar' class to any scrollable container */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    /* Matches Tailwind's gray-300 */
+    border-radius: 10px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: #94a3b8;
+    /* Matches Tailwind's gray-400 */
+}
+
+/* Dark Mode Scrollbar Overrides */
+.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Hide scrollbar completely but keep functionality (optional utility) */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.no-scrollbar {
+    -ms-overflow-style: none;
+    /* IE and Edge */
+    scrollbar-width: none;
+    /* Firefox */
+}
+
+/* -------------------------------------------------------------------------
+   3. Animations
+   ------------------------------------------------------------------------- */
+/* Chat Message Fade-In Animation */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes revealUp {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes zoomInEffect {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.reveal-up {
+    opacity: 0;
+}
+
+.reveal-up.active {
+    animation: revealUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.zoom-in {
+    opacity: 0;
+}
+
+.zoom-in.active {
+    animation: zoomInEffect 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.3s ease-out forwards;
+}
+
+/* WiTalk Pill Buttons */
+.btn-witalk {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 32px;
+    border-radius: 9999px;
+    font-weight: 700;
+    transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 0.875rem;
+}
+
+.btn-witalk-primary {
+    background: linear-gradient(135deg, var(--brand-indigo), var(--brand-violet));
+    color: var(--white);
+    box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+}
+
+.btn-witalk-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(99, 102, 241, 0.5);
+    filter: brightness(1.1);
+}
+
+.btn-witalk-outline {
+    border: 2px solid var(--brand-indigo);
+    color: var(--brand-indigo);
+    background: transparent;
+}
+
+.btn-witalk-outline:hover {
+    background: var(--brand-indigo);
+    color: var(--white);
+    transform: translateY(-3px);
+}
+
+/* Logo Custom Style & Color */
+.logo-custom-style {
+    height: 40px;
+    width: auto;
+    filter: drop-shadow(0 0 12px rgba(99, 102, 241, 0.4)) brightness(1.1);
+    transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    object-fit: contain;
+}
+
+.logo-custom-style:hover {
+    filter: drop-shadow(0 0 20px rgba(99, 102, 241, 0.8)) brightness(1.3) scale(1.05);
+}
+
+/* Logo Contrast Class (Legacy/Backup) */
+.logo-contrast {
+    mix-blend-mode: difference;
+    filter: invert(1) grayscale(1) brightness(2);
+}
+
+
+/* -------------------------------------------------------------------------
+   4. Browser Form Input Resets
+   ------------------------------------------------------------------------- */
+/* Removes the default eye icon in Edge/IE since we built a custom one */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+    display: none;
+}
+
+/* Removes the default webkit search clear button for cleaner UI */
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-results-button,
+input[type="search"]::-webkit-search-results-decoration {
+    display: none;
+}
+/* -------------------------------------------------------------------------
+   5. Responsive Media Queries & Utilities
+   ------------------------------------------------------------------------- */
+
+.container-standard {
+    width: 100%;
+    max-width: 1400px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+}
+
+@media (min-width: 640px) {
+    .container-standard {
+        padding-left: 2rem;
+        padding-right: 2rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .container-standard {
+        padding-left: 4rem;
+        padding-right: 4rem;
+    }
+}
+
+/* Laptops and Small Desktops */
+@media (max-width: 1024px) {
+    .container-custom {
+        max-width: 90%;
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+    }
+    
+    .text-huge {
+        font-size: 5rem !important;
+        line-height: 1.1;
+    }
+}
+
+/* Tablets and Large Mobiles */
+@media (max-width: 768px) {
+    .container-custom {
+        max-width: 100%;
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    
+    .btn-witalk {
+        padding: 10px 24px;
+        font-size: 0.75rem;
+    }
+
+    .text-huge {
+        font-size: 3.5rem !important;
+        line-height: 1.1;
+    }
+    
+    /* Responsive Grid Fallbacks */
+    .grid-stack {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* Medium Mobile Devices */
+@media (max-width: 425.6px) {
+    .section-padding {
+        padding-top: 3rem;
+        padding-bottom: 3rem;
+    }
+    
+    .display-1 {
+        font-size: 2.5rem;
+        line-height: 1.2;
+    }
+
+    .text-huge {
+        font-size: 2.75rem !important;
+    }
+}
+
+/* Small Mobile Devices */
+@media (max-width: 375.2px) {
+    .section-padding {
+        padding-top: 2.25rem;
+        padding-bottom: 2.25rem;
+    }
+
+    .container-standard {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    .text-huge {
+        font-size: 2.25rem !important;
+    }
+}

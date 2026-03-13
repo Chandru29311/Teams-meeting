@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - Page Not Found | Stackly</title>
+    <script>
+        // Initialize theme before render to prevent flash
+        (function() {
+            try {
+                const theme = localStorage.theme;
+                const supportDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (theme === 'dark' || (!theme && supportDarkMode)) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            } catch (e) {}
+        })();
+
+        // Suppress Tailwind CDN production warning
+        const originalWarn = console.warn;
+        console.warn = (...args) => {
+            if (args[0] && typeof args[0] === 'string' && args[0].includes('cdn.tailwindcss.com')) return;
+            originalWarn(...args);
+        };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        },
+                        rich: {
+                            black: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .text-outline-gold {
+            color: transparent;
+            -webkit-text-stroke: 2px #fbbf24;
+            letter-spacing: 0.1em;
+        }
+
+        .btn-gold {
+            background-color: #fbbf24;
+            box-shadow: 0 4px 20px rgba(251, 191, 36, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .btn-gold:hover {
+            background-color: #f59e0b;
+            box-shadow: 0 6px 25px rgba(251, 191, 36, 0.5);
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 120px !important; }
+            h2 { font-size: 2rem !important; }
+            .mb-12 { margin-bottom: 2rem !important; }
+        }
+
+        @media (max-width: 480px) {
+            h1 { font-size: 100px !important; }
+            p { font-size: 1rem !important; margin-bottom: 2rem !important; }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" />
+</head>
+
+<body class="bg-gray-50 dark:bg-rich-black text-rich-black dark:text-white min-h-screen flex items-center justify-center p-6 text-center transition-colors duration-500">
+
+    <div class="max-w-xl w-full">
+        
+        <!-- Logo -->
+        <div class="mb-12">
+            <img src="assets/logo.webp" class="h-10 mx-auto" alt="Stackly Logo">
+        </div>
+
+        <!-- 404 Code -->
+        <h1 class="text-[180px] font-black leading-none text-outline-gold mb-6" data-aos="zoom-in" data-aos-duration="1500">404</h1>
+
+        <!-- Content -->
+        <h2 class="text-4xl font-extrabold mb-4 tracking-tight" data-aos="fade-up" data-aos-delay="300">Page Not Found</h2>
+        <p class="text-slate-400 text-lg mb-12 leading-relaxed max-w-md mx-auto">
+            The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.
+        </p>
+
+        <!-- Action -->
+        <a href="home1.html" class="inline-block btn-gold px-10 py-4 rounded-lg text-rich-black font-black text-xs uppercase tracking-widest">
+            Return to Home
+        </a>
+
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+    <script>
+        AOS.init({ duration: 1000, once: true, easing: 'ease-in-out' });
+    </script>
+</body>
+
+</html>

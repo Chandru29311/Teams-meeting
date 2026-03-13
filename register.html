@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stackly | Create Account</title>
+    <script>
+        // Initialize theme before render to prevent flash
+        (function() {
+            try {
+                const theme = localStorage.theme;
+                const supportDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (theme === 'dark' || (!theme && supportDarkMode)) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            } catch (e) {}
+        })();
+
+        // Suppress Tailwind CDN production warning
+        const originalWarn = console.warn;
+        console.warn = (...args) => {
+            if (args[0] && typeof args[0] === 'string' && args[0].includes('cdn.tailwindcss.com')) return;
+            originalWarn(...args);
+        };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        zinc: {
+                            850: '#1A1D23',
+                            900: '#11141B',
+                            950: '#0B0E14',
+                        },
+                        brand: {
+                            navy: '#0B0E14',
+                            indigo: '#6366F1',
+                            violet: '#8B5CF6',
+                            cyan: '#06B6D4',
+                        },
+                        accent: {
+                            blue: '#3B82F6',
+                            indigo: '#6366F1',
+                            violet: '#8B5CF6',
+                            cyan: '#06B6D4',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+        }
+
+        /* Ambient background */
+        .auth-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: #f8fafc;
+            transition: background 0.7s ease;
+        }
+
+        .dark .auth-bg {
+            background: #0B0E14;
+        }
+
+        .aurora {
+            position: absolute;
+            width: 150%;
+            height: 150%;
+            top: -25%;
+            left: -25%;
+            background: radial-gradient(circle at 20% 30%, rgba(6, 182, 212, 0.15) 0%, transparent 40%),
+                        radial-gradient(circle at 80% 70%, rgba(139, 92, 246, 0.15) 0%, transparent 40%),
+                        radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.1) 0%, transparent 50%);
+            filter: blur(80px);
+            animation: aurora-flow 20s ease-in-out infinite alternate;
+        }
+
+        @keyframes aurora-flow {
+            0% { transform: rotate(0deg) scale(1); }
+            100% { transform: rotate(3deg) scale(1.1); }
+        }
+
+        /* Next-Gen Glassmorphism 2.0 */
+        .glass-form-card {
+            background: rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(32px) saturate(180%);
+            -webkit-backdrop-filter: blur(32px) saturate(180%);
+            border: 0.5px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+
+        .dark .glass-form-card {
+            background: rgba(11, 14, 20, 0.6);
+            border: 0.5px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        /* Premium Inputs */
+        .premium-field {
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .dark .premium-field {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .premium-field:focus {
+            background: white;
+            border-color: #6366F1;
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .dark .premium-field:focus {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: #8B5CF6;
+        }
+
+        .btn-glow {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-glow::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s ease;
+        }
+
+        .btn-glow:hover::after {
+            transform: translateX(100%);
+        }
+
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #94a3b8;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .check-item.valid {
+            color: #10b981;
+        }
+
+        /* Total Responsive Overhaul - Fresh Implementation */
+        @media (max-width: 1024px) {
+            .glass-form-card { padding: 2.5rem !important; }
+        }
+
+        @media (max-width: 768px) {
+            .glass-form-card { padding: 2.25rem !important; border-radius: 1.5rem !important; }
+            h1 { font-size: 2.5rem !important; }
+            .premium-field { padding: 1rem 1.25rem !important; }
+            .w-full.max-w-\[480px\] { padding-left: 1rem !important; padding-right: 1rem !important; }
+        }
+
+        @media (max-width: 480px) {
+            .glass-form-card { padding: 1.75rem !important; border-radius: 1.25rem !important; }
+            .text-lg { font-size: 1rem !important; }
+            .py-4\.5 { padding-top: 0.85rem !important; padding-bottom: 0.85rem !important; }
+            .px-6 { padding-left: 1.25rem !important; padding-right: 1.25rem !important; }
+            .flex-wrap { gap: 0.5rem !important; }
+            
+            /* Input adjustments */
+            .premium-field { font-size: 0.95rem !important; padding: 0.85rem 1.25rem !important; }
+        }
+
+        @media (max-width: 375.2px) {
+            .glass-form-card { padding: 1.5rem !important; }
+            .text-xs { font-size: 0.7rem !important; }
+            .premium-field { padding: 0.75rem 1rem !important; }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-4 sm:p-6 transition-colors duration-500">
+    <div class="auth-bg">
+        <div class="aurora"></div>
+    </div>
+
+    <div class="w-full max-w-[480px] relative">
+        <div class="text-center mb-10" data-aos="fade-down">
+            <a href="home1.html" class="inline-block transform hover:scale-105 transition-transform">
+                <img src="assets/logo.webp" class="h-10 w-auto" alt="Stackly Logo">
+            </a>
+        </div>
+
+        <div class="glass-form-card p-10 md:p-12" data-aos="zoom-in" data-aos-duration="1000">
+            <!-- Navigation Toggles -->
+            <div class="flex items-center p-1.5 bg-zinc-200/50 dark:bg-zinc-800/50 rounded-2xl mb-8 border border-zinc-300/30 dark:border-white/5">
+                <a href="login.html" class="flex-1 text-center py-4 rounded-xl text-xs font-black uppercase tracking-widest text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 transition-all">
+                    Login
+                </a>
+                <a href="register.html" class="flex-1 text-center py-4 rounded-xl text-xs font-black uppercase tracking-widest bg-white dark:bg-zinc-700 text-indigo-600 dark:text-white shadow-xl transition-all">
+                    Sign Up
+                </a>
+            </div>
+
+            <form id="register-form" class="space-y-6">
+                <div class="space-y-2">
+                    <label class="block text-[10px] font-black text-zinc-900 dark:text-white uppercase tracking-[0.2em] ml-1">
+                        Display Name
+                    </label>
+                    <input type="text" id="name" required placeholder="Sarah Johnson"
+                        class="w-full premium-field rounded-2xl px-6 py-4.5 outline-none text-base font-medium placeholder:text-zinc-400">
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-[10px] font-black text-zinc-900 dark:text-white uppercase tracking-[0.2em] ml-1">
+                        Work Email
+                    </label>
+                    <input type="email" id="email" required placeholder="sarah@stackly.ai"
+                        class="w-full premium-field rounded-2xl px-6 py-4.5 outline-none text-base font-medium placeholder:text-zinc-400">
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-[10px] font-black text-zinc-900 dark:text-white uppercase tracking-[0.2em] ml-1">
+                        Master Password
+                    </label>
+                    <div class="relative">
+                        <input type="password" id="password" required placeholder="Minimum 8 chars"
+                            class="w-full premium-field rounded-2xl px-6 py-4.5 outline-none text-base font-medium placeholder:text-zinc-400 pr-14">
+                        <button type="button" id="toggle-password" class="absolute inset-y-0 right-0 pr-6 flex items-center text-zinc-400 hover:text-indigo-600 transition-colors">
+                            <svg id="eye-icon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Password Requirements - Optimized Layout -->
+                <div class="flex flex-wrap gap-4 pt-1 ml-1">
+                    <div id="req-length" class="check-item">
+                        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"/></svg>
+                        8+ Chars
+                    </div>
+                    <div id="req-upper" class="check-item">
+                        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"/></svg>
+                        Uppercase
+                    </div>
+                </div>
+
+                <button type="submit" id="submit-btn" 
+                    class="w-full btn-glow py-5 bg-gradient-to-r from-[#6366F1] via-[#8B5CF6] to-[#06B6D4] bg-[length:200%_200%] hover:bg-[position:100%_0%] text-white rounded-2xl font-black text-lg tracking-tight shadow-2xl shadow-indigo-500/30 flex items-center justify-center gap-3 transition-all transform hover:-translate-y-1 mt-4">
+                    <span>Create Profile</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                    </svg>
+                </button>
+
+                <div class="relative flex items-center justify-center py-2">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-zinc-200 dark:border-white/10"></div>
+                    </div>
+                    <span class="relative px-4 bg-white/0 backdrop-blur-3xl text-[9px] font-black uppercase tracking-[0.3em] text-zinc-400">Accelerated Access</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <button type="button" onclick="window.location.href='404.html'" class="flex items-center justify-center py-4 bg-white/40 dark:bg-white/5 border border-zinc-200 dark:border-white/10 rounded-2xl hover:bg-white dark:hover:bg-white/10 transition-all group">
+                        <img src="assets/google-icon.webp" class="h-5 w-5 grayscale group-hover:grayscale-0 transition-all" alt="Google">
+                    </button>
+                    <button type="button" onclick="window.location.href='404.html'" class="flex items-center justify-center py-4 bg-white/40 dark:bg-white/5 border border-zinc-200 dark:border-white/10 rounded-2xl hover:bg-white dark:hover:bg-white/10 transition-all group">
+                        <img src="assets/linkedin-icon.webp" class="h-5 w-5 grayscale group-hover:grayscale-0 transition-all" alt="LinkedIn">
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <p class="text-center mt-12 text-zinc-500 dark:text-zinc-400 text-sm font-bold" data-aos="fade-up">
+            Member already? <a href="login.html" class="text-indigo-600 hover:underline font-black">Login</a>
+        </p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Theme preservation
+            if (localStorage.getItem('theme') === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else if (localStorage.getItem('theme') === 'light') {
+                document.documentElement.classList.remove('dark');
+            }
+
+            // Password toggle
+            const togglePassword = document.getElementById('toggle-password');
+            const passwordInput = document.getElementById('password');
+            const eyeIcon = document.getElementById('eye-icon');
+
+            togglePassword.addEventListener('click', () => {
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                eyeIcon.innerHTML = type === 'text' 
+                    ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />'
+                    : '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />';
+            });
+
+            // live validation visuals
+            passwordInput.addEventListener('input', () => {
+                const val = passwordInput.value;
+                updateReq('req-length', val.length >= 8);
+                updateReq('req-upper', /[A-Z]/.test(val));
+            });
+
+            function updateReq(id, valid) {
+                const el = document.getElementById(id);
+                if (valid) {
+                    el.classList.add('valid');
+                    el.querySelector('svg').innerHTML = '<path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />';
+                } else {
+                    el.classList.remove('valid');
+                    el.querySelector('svg').innerHTML = '<path d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"/>';
+                }
+            }
+
+            // Register simulation
+            const registerForm = document.getElementById('register-form');
+            const submitBtn = document.getElementById('submit-btn');
+            
+            registerForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = `
+                    <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span>Provisioning Space...</span>
+                `;
+                
+                localStorage.setItem('isAuthenticated', 'true');
+                setTimeout(() => {
+                    window.location.href = '404.html';
+                }, 1500);
+            });
+        });
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            AOS.init({
+                duration: 800,
+                once: true,
+                easing: 'ease-out-cubic'
+            });
+        });
+    </script>
+</body>
+
+</html>
+
+
+
+</html>
